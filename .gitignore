@@ -1,0 +1,8 @@
+*.obj
+*.exe
+*.pdb
+*.ilk
+*.json
+*.log
+.vs/
+AndroidLiquidGlass-kmp/
