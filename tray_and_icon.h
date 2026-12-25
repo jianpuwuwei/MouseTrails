@@ -63,10 +63,11 @@ TrayAction TrayHandleMessage(HWND owner, WPARAM wParam, LPARAM lParam,
                              bool panelVisible, bool autostartOn);
 
 // ---------- 3. 开机自启动（Windows 计划任务） ----------
-// 通过 schtasks 创建名为 "MouseTrailsV2" 的登录触发器任务（登录后启动本程序），
+// 通过 schtasks 创建名为 "MouseTrails" 的登录触发器任务（登录后启动本程序），
 // 同时清理老版本写在 HKCU\...\Run 的同名值，避免开机启动两份。
 // 任务以「最高权限」(RunLevel=HighestAvailable) 运行：登录时静默提权、无 UAC 弹窗，
 // 主程序因此能在启动阶段自动获取 UIAccess。
 // 创建 / 删除计划任务需要管理员权限；AutostartSet 失败时返回 false。
 bool AutostartIsEnabled();   // 计划任务是否存在（带 1 秒缓存）
 bool AutostartSet(bool on);  // 创建 / 删除计划任务，成功返回 true
+void AutostartMigrateLegacy();  // 将旧版 MouseTrailsV2 计划任务迁移到新名称

@@ -19,8 +19,8 @@ by B站 简朴无谓
 
 ## 使用
 
-1. 运行 `mouse_trails_v2.exe`（也可从 Releases 下载）。
-2. 设置面板中的修改立即生效，并自动保存到同目录 `mouse_trails_v2.json`。
+1. 运行 `mouse_trails.exe`（也可从 Releases 下载）。
+2. 设置面板中的修改立即生效，并自动保存到同目录 `mouse_trails.json`。
 3. 关闭设置面板后程序留在系统托盘，单击托盘图标重新打开，右键菜单可退出。
 
 ## 构建
@@ -34,12 +34,12 @@ build.bat
 或使用 VS 开发者命令行手动编译：
 
 ```bat
-cl /nologo /O2 /arch:AVX2 /fp:fast /EHsc /utf-8 /DUNICODE /D_UNICODE mouse_trails_v2.cpp tray_and_icon.cpp win_boost.cpp raw_input.cpp uiaccess_boost.cpp trail_sim.cpp trail_gpu.cpp gpu_d3d.cpp gpu_glass.cpp glass_ui.cpp glass_backdrop.cpp /Fe:mouse_trails_v2.exe /link "/MANIFESTUAC:level='asInvoker' uiAccess='true'" user32.lib gdi32.lib winmm.lib comctl32.lib comdlg32.lib shell32.lib advapi32.lib d3d11.lib dxgi.lib dcomp.lib d3dcompiler.lib
+cl /nologo /O2 /arch:AVX2 /fp:fast /EHsc /utf-8 /DUNICODE /D_UNICODE mouse_trails.cpp tray_and_icon.cpp win_boost.cpp raw_input.cpp uiaccess_boost.cpp trail_sim.cpp trail_gpu.cpp gpu_d3d.cpp gpu_glass.cpp glass_ui.cpp glass_backdrop.cpp /Fe:mouse_trails.exe /link "/MANIFESTUAC:level='asInvoker' uiAccess='true'" user32.lib gdi32.lib winmm.lib comctl32.lib comdlg32.lib shell32.lib advapi32.lib d3d11.lib dxgi.lib dcomp.lib d3dcompiler.lib
 ```
 
 ## 配置说明
 
-配置文件为运行目录下的 `mouse_trails_v2.json`，面板修改会自动写回：
+配置文件为运行目录下的 `mouse_trails.json`，面板修改会自动写回（旧版 `mouse_trails_v2.json` 会自动迁移）：
 
 | 配置项 | 说明 |
 | --- | --- |
@@ -70,3 +70,10 @@ cl /nologo /O2 /arch:AVX2 /fp:fast /EHsc /utf-8 /DUNICODE /D_UNICODE mouse_trail
 - 反截屏功能需要 Windows 10 2004 及以上版本。
 - 提升窗口层级（UIAccess）需要以管理员身份运行，未满足条件时自动跳过。
 - 需要支持 Direct3D 11 的显卡，没有硬件加速时自动回落 WARP 软件渲染。
+
+## 开源协议与致谢
+
+本项目基于 [Apache License 2.0](LICENSE) 开源，第三方参考项目声明见 [NOTICE](NOTICE)。
+
+- [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass)（Apache-2.0）：液态玻璃设置面板（Backdrop）的视觉与交互设计参考，本项目为 Windows C++/D3D11 重写实现。
+- [uiaccess](https://github.com/killtimer0/uiaccess)：通过系统进程令牌获取 UIAccess 权限的方案参考，本项目按其思路重写实现。

@@ -31,7 +31,7 @@
 //   曲线插值最小距离、低FPS曲线预测、三角形粒子、
 //   辉光、尾迹消散时间、
 //   光标隐藏时停用、进程黑名单(分号分隔)
-//   —— 全部实时生效并持久化到 exe 同目录 mouse_trails_v2.json
+//   —— 全部实时生效并持久化到 exe 同目录 mouse_trails.json
 //
 // v2 已有：Per-Monitor-V2 DPI 感知(修偏移)、渲染期连续外推(修抽搐)、
 //          距离场光栅化(圆点接头/union混色)、三角粒子(真实dt)
@@ -221,7 +221,7 @@ static bool CursorHidden() {
     return !(ci.flags & CURSOR_SHOWING);
 }
 
-// ===================== 设置持久化（mouse_trails_v2.json） =====================
+// ===================== 设置持久化（mouse_trails.json） =====================
 static std::wstring ExeDir() {
     wchar_t path[MAX_PATH] = {};
     GetModuleFileNameW(nullptr, path, MAX_PATH);
@@ -229,7 +229,8 @@ static std::wstring ExeDir() {
     size_t p = s.find_last_of(L'\\');
     return s.substr(0, p + 1);
 }
-static std::wstring SettingsPath() { return ExeDir() + L"mouse_trails_v2.json"; }
+static std::wstring SettingsPath() { return ExeDir() + L"mouse_trails.json"; }
+static std::wstring LegacySettingsPath() { return ExeDir() + L"mouse_trails_v2.json"; }
 
 static bool JsonFind(const std::string& j, const char* key, std::string* out) {
     std::string pat = "\"" + std::string(key) + "\"";
@@ -321,7 +322,12 @@ static void SaveSettings() {
 
 static void LoadSettings() {
     FILE* f = nullptr;
+    bool fromLegacy = false;
     _wfopen_s(&f, SettingsPath().c_str(), L"rb");
+    if (!f) {                                   // 兼容旧版配置文件名并自动迁移
+        _wfopen_s(&f, LegacySettingsPath().c_str(), L"rb");
+        fromLegacy = (f != nullptr);
+    }
     if (!f) { ParseBlacklist(); return; }
     std::string j;
     char buf[1024];
@@ -363,6 +369,7 @@ static void LoadSettings() {
         if (n <= 0) wcscpy_s(cfg::Blacklist, L"javaw.exe");
     }
     ParseBlacklist();
+    if (fromLegacy) SaveSettings();             // 迁移到新配置文件名
 }
 
 // ===================== 采样线程（~500Hz，jc 规则：距上一原始点 >3px 才落点） =====================
@@ -1394,6 +1401,7 @@ int main() {
     SendMessageW(g_panel, WM_SETICON, ICON_SMALL, (LPARAM)hIconSm);
     // 托盘图标：开机自启动时 Explorer 往往还没就绪，NIM_ADD 会失败，
     // 因此失败后启动定时器重试（同时靠 TaskbarCreated 广播兜底）。
+    AutostartMigrateLegacy();               // 旧版计划任务改名并指向新 exe
     if (!TrayInit(g_panel, hIconBig, L"鼠标轨迹"))
         SetTimer(g_panel, IDT_TRAY_RETRY, 1500, nullptr);
 

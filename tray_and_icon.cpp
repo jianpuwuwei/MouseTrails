@@ -247,9 +247,9 @@ void ResolvePremultiplied(const uint32_t* color, const uint32_t* mask,
 // 开机自启动用的注册表位置与值名
 // ---------------------------------------------------------------------------
 const wchar_t* const kRunKeyPath = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
-const wchar_t* const kRunValue = L"MouseTrailsV2";
+const wchar_t* const kRunValue = L"MouseTrails";
 
-// 生成带双引号的 exe 完整路径（""C:\...\mouse_trails_v2.exe""）
+// 生成带双引号的 exe 完整路径（""C:\...\mouse_trails.exe""）
 bool BuildQuotedExePath(wchar_t* out, int cch) {
     wchar_t exe[32768] = {};
     const DWORD n = GetModuleFileNameW(nullptr, exe, (DWORD)(sizeof(exe) / sizeof(exe[0])));
@@ -468,7 +468,8 @@ TrayAction TrayHandleMessage(HWND owner, WPARAM wParam, LPARAM lParam,
 //   - 任务 XML 里的 LogonTrigger 保证只在当前用户登录后启动一次。
 // 老版本留下的 Run 值会在启用计划任务时一并清除，避免开机启动两份。
 // ============================================================================
-const wchar_t* const kTaskName = L"MouseTrailsV2";
+const wchar_t* const kTaskName = L"MouseTrails";
+const wchar_t* const kLegacyTaskName = L"MouseTrailsV2";
 
 // 无控制台地同步执行 schtasks.exe，返回退出码（0 = 成功）
 static DWORD RunSchtasks(const std::wstring& args) {
@@ -527,7 +528,7 @@ static std::wstring GenTaskXml(const wchar_t* exePath) {
     std::wstring xml;
     xml += L"<?xml version=\"1.0\" encoding=\"UTF-16\"?>\n";
     xml += L"<Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">\n";
-    xml += L"  <RegistrationInfo><Author>MouseTrailsV2</Author></RegistrationInfo>\n";
+    xml += L"  <RegistrationInfo><Author>MouseTrails</Author></RegistrationInfo>\n";
     xml += L"  <Triggers><LogonTrigger><Enabled>true</Enabled></LogonTrigger></Triggers>\n";
     xml += L"  <Principals><Principal id=\"Author\">\n";
     xml += L"    <LogonType>InteractiveToken</LogonType>\n";
@@ -567,7 +568,7 @@ bool AutostartSet(bool on) {
 
         wchar_t tmp[MAX_PATH] = {};
         if (GetTempPathW(MAX_PATH, tmp) == 0) return false;
-        const std::wstring xmlFile = std::wstring(tmp) + L"mousetrailsv2_task.xml";
+        const std::wstring xmlFile = std::wstring(tmp) + L"mousetrails_task.xml";
 
         // UTF-16LE + BOM：schtasks /XML 只认这种编码
         FILE* f = nullptr;
@@ -592,4 +593,13 @@ bool AutostartSet(bool on) {
     RemoveLegacyRunValue();
     s_asCheck = 0;
     return true;
+}
+
+// 迁移旧版 "MouseTrailsV2" 计划任务到新名称并指向当前 exe
+void AutostartMigrateLegacy() {
+    if (RunSchtasks(L"/Query /TN \"" + std::wstring(kLegacyTaskName) + L"\"") != 0) return;
+    if (RunSchtasks(L"/Query /TN \"" + std::wstring(kTaskName) + L"\"") != 0)
+        AutostartSet(true);                       // 新任务不存在：按当前 exe 路径创建
+    RunSchtasks(L"/Delete /F /TN \"" + std::wstring(kLegacyTaskName) + L"\"");
+    s_asCheck = 0;
 }

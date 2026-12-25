@@ -1,0 +1,14 @@
+鼠标轨迹
+Copyright 2026 jianpuwuwei
+
+本项目参考了以下第三方项目的设计与实现：
+
+AndroidLiquidGlass (Backdrop, kmp 分支)
+Copyright Kyant0
+Apache License 2.0
+https://github.com/Kyant0/AndroidLiquidGlass
+液态玻璃设置面板的视觉与交互设计参考，本项目为 Windows C++/D3D11 重写实现。
+
+uiaccess
+https://github.com/killtimer0/uiaccess
+通过系统进程令牌获取 UIAccess 权限的实现方案参考。

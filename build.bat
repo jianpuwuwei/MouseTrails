@@ -1,24 +1,25 @@
 @echo off
-rem é¼ æ ‡è½¨è¿¹ æ„å»ºè„šæœ¬
-rem æºæ–‡ä»¶ï¼šmouse_trails_v2.cppï¼ˆä¸»ç¨‹åº/é‡‡æ ·/æ‰˜ç›˜å®¿ä¸»/ç»å…¸é¢æ¿ï¼‰
-rem         + tray_and_icon.cppï¼ˆæ‰˜ç›˜/è‡ªç»˜å›¾æ ‡/è‡ªå¯åŠ¨ï¼‰
-rem         + win_boost.cppï¼ˆçª—å£å±‚çº§ UIAccess / è¿›ç¨‹ä¼˜å…ˆçº§ï¼‰
-rem         + raw_input.cppï¼ˆé¼ æ ‡åŸå§‹è¾“å…¥äº‹ä»¶æºï¼‰
-rem         + uiaccess_boost.cppï¼ˆè¿è¡Œæ—¶è·å– UIAccessï¼Œä»¤ç‰Œæ–¹æ¡ˆï¼‰
-rem         + trail_sim.cppï¼ˆè½¨è¿¹/ç²’å­æ¨¡æ‹Ÿï¼‰
-rem         + trail_gpu.cppï¼ˆè½¨è¿¹ D3D11 + DirectComposition GPU ç»˜åˆ¶ï¼‰
-rem         + gpu_d3d.cppï¼ˆD3D11/DirectComposition å…¬å…±è¾…åŠ©ï¼‰
-rem         + gpu_glass.cppï¼ˆæ¶²æ€ç»ç’ƒé¢æ¿ GPU ç€è‰²å™¨æ¸²æŸ“å™¨ï¼‰
-rem         + glass_ui.cppï¼ˆæ¶²æ€ç»ç’ƒé¢æ¿å¸ƒå±€/äº¤äº’ï¼‰
-rem         + glass_backdrop.cppï¼ˆçª—å£èƒŒåç”»é¢æŠ“å–ï¼‰
-rem æ¸…å•ï¼š/MANIFESTUAC ç”³è¯· uiAccessï¼ˆé…åˆç­¾å + Program Files æ‰ä¼šè¢«ç³»ç»Ÿæˆäºˆï¼›
-rem       æœ¬é¡¹ç›®æ”¹ç”¨ uiaccess_boost çš„ä»¤ç‰Œæ–¹æ¡ˆï¼Œä¸éœ€è¦ç­¾åï¼‰
-where cl >nul 2>nul
-if %errorlevel%==0 (
-    cl /nologo /O2 /arch:AVX2 /fp:fast /EHsc /utf-8 /DUNICODE /D_UNICODE mouse_trails_v2.cpp tray_and_icon.cpp win_boost.cpp raw_input.cpp uiaccess_boost.cpp trail_sim.cpp trail_gpu.cpp gpu_d3d.cpp gpu_glass.cpp glass_ui.cpp glass_backdrop.cpp /Fe:mouse_trails_v2.exe /link "/MANIFESTUAC:level='asInvoker' uiAccess='true'" user32.lib gdi32.lib winmm.lib comctl32.lib comdlg32.lib shell32.lib advapi32.lib d3d11.lib dxgi.lib dcomp.lib d3dcompiler.lib
-    goto :done
+rem Êó±ê¹ì¼£ ¹¹½¨½Å±¾
+rem Ô´ÎÄ¼ş£ºmouse_trails.cpp£¨Ö÷³ÌĞò/²ÉÑù/ÍĞÅÌËŞÖ÷/¾­µäÃæ°å£©
+rem         + tray_and_icon.cpp£¨ÍĞÅÌ/×Ô»æÍ¼±ê/×ÔÆô¶¯£©
+rem         + win_boost.cpp£¨´°¿Ú²ã¼¶ UIAccess / ½ø³ÌÓÅÏÈ¼¶£©
+rem         + raw_input.cpp£¨Êó±êÔ­Ê¼ÊäÈëÊÂ¼şÔ´£©
+rem         + uiaccess_boost.cpp£¨ÔËĞĞÊ±»ñÈ¡ UIAccess£¬ÁîÅÆ·½°¸£©
+rem         + trail_sim.cpp£¨¹ì¼£/Á£×ÓÄ£Äâ£©
+rem         + trail_gpu.cpp£¨¹ì¼£ D3D11 + DirectComposition GPU »æÖÆ£©
+rem         + gpu_d3d.cpp£¨¹²Ïí D3D11 Éè±¸/½»»»Á´£©
+rem         + gpu_glass.cpp£¨ÒºÌ¬²£Á§ GPU ¹ÜÏß£©
+rem         + glass_ui.cpp£¨ÒºÌ¬²£Á§ÉèÖÃÃæ°å½»»¥£©
+rem         + glass_backdrop.cpp£¨´°¿Ú±³ºó»­Ãæ×¥È¡£©
+
+setlocal
+cd /d "%~dp0"
+
+cl /nologo /O2 /arch:AVX2 /fp:fast /EHsc /utf-8 /DUNICODE /D_UNICODE mouse_trails.cpp tray_and_icon.cpp win_boost.cpp raw_input.cpp uiaccess_boost.cpp trail_sim.cpp trail_gpu.cpp gpu_d3d.cpp gpu_glass.cpp glass_ui.cpp glass_backdrop.cpp /Fe:mouse_trails.exe /link "/MANIFESTUAC:level='asInvoker' uiAccess='true'" user32.lib gdi32.lib winmm.lib comctl32.lib comdlg32.lib shell32.lib advapi32.lib d3d11.lib dxgi.lib dcomp.lib d3dcompiler.lib
+if errorlevel 1 (
+    echo [!] ¹¹½¨Ê§°Ü
+    exit /b 1
 )
-echo [!] æœªæ‰¾åˆ° clï¼Œè¯·åœ¨ VS å¼€å‘è€…å‘½ä»¤è¡Œä¸­è¿è¡Œæœ¬è„šæœ¬ã€‚
-exit /b 1
-:done
-echo [+] æ„å»ºå®Œæˆ: mouse_trails_v2.exe
+
+echo [+] ¹¹½¨Íê³É: mouse_trails.exe
+endlocal
