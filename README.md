@@ -3,7 +3,8 @@
 Windows 鼠标轨迹特效工具，D3D11 + DirectComposition GPU 绘制透明覆盖层。
 by B站 简朴无谓
 
-<img width="488" height="1052" alt="image" src="https://github.com/user-attachments/assets/99adc43d-9609-44d6-b159-2e11c830f31f" />
+<img width="496" height="1058" alt="image" src="https://github.com/user-attachments/assets/426b2c51-4c68-4e40-8c65-b80c1e359ca7" />
+
 
 ## 功能
 
